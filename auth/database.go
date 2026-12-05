@@ -1,11 +1,11 @@
 package auth
 
 import (
-	"database/sql"
 	"errors"
 	"os"
 	"strings"
 
+	"github.com/tknie/flynn"
 	"github.com/tknie/log"
 )
 
@@ -49,7 +49,7 @@ func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 		if err == nil {
 			return nil
 		}
-		log.Log.Errorf("Error authenticat to %s -> %v\n", dbName, err)
+		log.Log.Errorf("Error authenticate to %s -> %v\n", dbName, err)
 	}
 	return errors.New("password authentication failed for user")
 }
@@ -57,14 +57,13 @@ func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 // check create short test database connection
 func (adb *authDatabase) check(URL string) error {
 	log.Log.Debugf("Check on layer %s: %s", adb.layer, URL)
-	db, err := sql.Open(adb.layer, URL)
+	id, err := flynn.Handle(adb.layer, URL)
 	if err != nil {
 		return err
 	}
-	defer db.Close()
+	defer id.Close()
 
-	log.Log.Debugf("Auth query: %s", adb.query)
-	_, err = db.Query(adb.query)
+	_, err = id.BatchSelect(adb.query)
 	if err != nil {
 		return err
 	}
