@@ -52,7 +52,7 @@ func RegisterDatabaseForAuth(layer, URL, query string) error {
 func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 	log.Log.Debugf("Check %d auth databases", len(listAuthDatabase))
 	for _, ad := range listAuthDatabase {
-		ref := ad.ref
+		ref := ad.ref.Clone(userName)
 		if ref == nil {
 			log.Log.Errorf("Reference is nil for %s", ad.layer)
 			continue
@@ -75,21 +75,4 @@ func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 		log.Log.Errorf("Error authenticate to %s -> %v\n", dbName, err)
 	}
 	return errors.New("password authentication failed for user")
-}
-
-// check create short test database connection
-func (adb *authDatabase) check(URL string) error {
-	log.Log.Debugf("Check on layer %s: %s", adb.layer, URL)
-	id, err := flynn.Handle(adb.layer, URL)
-	if err != nil {
-		return err
-	}
-	defer id.Close()
-
-	_, err = id.BatchSelect(adb.query)
-	if err != nil {
-		return err
-	}
-
-	return nil
 }

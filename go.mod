@@ -12,7 +12,7 @@ require (
 	github.com/mitchellh/go-ps v1.0.0
 	github.com/stretchr/testify v1.12.1
 	github.com/tknie/errorrepo v0.1.0
-	github.com/tknie/flynn v0.10.4
+	github.com/tknie/flynn v0.10.5-0.20261214171216-3a8120cbdeda
 	github.com/tknie/log v0.4.0
 	github.com/tknie/pam v0.0.0-20241226202719-7fe89c1216fb
 	go.uber.org/zap v1.28.0
