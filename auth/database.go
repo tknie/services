@@ -18,16 +18,28 @@ type authDatabase struct {
 var listAuthDatabase = make([]*authDatabase, 0)
 
 // RegisterTargetForAuth register principal hooks
-func RegisterTargetForAuth(layer, URL, query string) {
+func RegisterTargetForAuth(layer, URL, query string) error {
 	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
 	log.Log.Debugf("Query %s", query)
-	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, common.NewReference(URL), query, true})
+	ref, _, err := common.NewReference(URL)
+	if err != nil {
+		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
+		return err
+	}
+	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, ref, query, true})
+	return nil
 }
 
 // RegisterDatabaseForAuth register principal hooks
-func RegisterDatabaseForAuth(layer, URL, query string) {
+func RegisterDatabaseForAuth(layer, URL, query string) error {
 	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
-	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, common.NewReference(URL), query, true})
+	ref, _, err := common.NewReference(URL)
+	if err != nil {
+		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
+		return err
+	}
+	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, ref, query, true})
+	return nil
 }
 
 // callDatabaseAuthenticate authenticate user and password to database
