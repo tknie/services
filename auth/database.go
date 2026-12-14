@@ -19,26 +19,29 @@ var listAuthDatabase = make([]*authDatabase, 0)
 
 // RegisterTargetForAuth register principal hooks
 func RegisterTargetForAuth(layer, URL, query string) error {
-	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
-	log.Log.Debugf("Query %s", query)
+	log.Log.Debugf("Register target for auth databases: %s/%s", layer, URL)
+	log.Log.Debugf("Query: %s", query)
 	ref, _, err := common.NewReference(URL)
 	if err != nil {
 		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
 		return err
 	}
 	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, ref, query, true})
+	log.Log.Debugf("Auth databases: %d", len(listAuthDatabase))
 	return nil
 }
 
 // RegisterDatabaseForAuth register principal hooks
 func RegisterDatabaseForAuth(layer, URL, query string) error {
-	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
+	log.Log.Debugf("Register database for auth databases: %s/%s", layer, URL)
+	log.Log.Debugf("Query: %s", query)
 	ref, _, err := common.NewReference(URL)
 	if err != nil {
 		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
 		return err
 	}
 	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, ref, query, true})
+	log.Log.Debugf("Auth databases: %d", len(listAuthDatabase))
 	return nil
 }
 
