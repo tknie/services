@@ -27,6 +27,12 @@ import (
 )
 
 func TestDatabasePostgresAuth(t *testing.T) {
+	err := initLog("auth.log")
+	if err != nil {
+		fmt.Println("ERROR : ", err)
+		return
+	}
+	fmt.Println("TestDatabasePostgresAuth...")
 	postgresHost := os.Getenv("POSTGRES_HOST")
 	postgresPort := os.Getenv("POSTGRES_PORT")
 	postgresPassword := os.Getenv("POSTGRES_PWD")
@@ -53,6 +59,7 @@ func TestDatabasePostgresAuth(t *testing.T) {
 }
 
 func TestDatabaseMySQLAuth(t *testing.T) {
+	fmt.Println("TestDatabaseMySQLAuth...")
 	mysqlHost := os.Getenv("MYSQL_HOST")
 	mysqlPort := os.Getenv("MYSQL_PORT")
 	mysqlPassword := os.Getenv("MYSQL_PWD")

@@ -2,16 +2,15 @@ package auth
 
 import (
 	"errors"
-	"os"
-	"strings"
 
 	"github.com/tknie/flynn"
+	"github.com/tknie/flynn/common"
 	"github.com/tknie/log"
 )
 
 type authDatabase struct {
 	layer  string
-	URL    string
+	ref    *common.Reference
 	query  string
 	enable bool
 }
@@ -22,33 +21,39 @@ var listAuthDatabase = make([]*authDatabase, 0)
 func RegisterTargetForAuth(layer, URL, query string) {
 	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
 	log.Log.Debugf("Query %s", query)
-	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, URL, query, true})
+	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, common.NewReference(URL), query, true})
 }
 
 // RegisterDatabaseForAuth register principal hooks
 func RegisterDatabaseForAuth(layer, URL, query string) {
 	log.Log.Debugf("Register auth databases: %s/%s", layer, URL)
-	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, URL, query, true})
+	listAuthDatabase = append(listAuthDatabase, &authDatabase{layer, common.NewReference(URL), query, true})
 }
 
 // callDatabaseAuthenticate authenticate user and password to database
 func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 	log.Log.Debugf("Check %d auth databases", len(listAuthDatabase))
 	for _, ad := range listAuthDatabase {
-		adaptURL := os.ExpandEnv(ad.URL)
-		if userName != "" {
-			adaptURL = strings.Replace(adaptURL, "<user>", userName, -1)
+		ref := ad.ref
+		if ref == nil {
+			log.Log.Errorf("Reference is nil for %s", ad.layer)
+			continue
 		}
-		if passwd != "" {
-			adaptURL = strings.Replace(adaptURL, "<password>", passwd, -1)
+		id, err := flynn.Handle(ad.layer, ref.FormatDSNPwd(passwd))
+		if id == 0 {
+			log.Log.Errorf("Handle is nil for %s", ad.layer)
+			continue
 		}
-		if dbName != "" {
-			adaptURL = strings.Replace(adaptURL, "<database>", dbName, -1)
+		if err != nil {
+			log.Log.Errorf("Handle is nil for %s: %v", ad.layer, err)
+			continue
 		}
-		err := ad.check(adaptURL)
+		err = id.Login(userName, passwd)
 		if err == nil {
+			id.Close()
 			return nil
 		}
+		id.Close()
 		log.Log.Errorf("Error authenticate to %s -> %v\n", dbName, err)
 	}
 	return errors.New("password authentication failed for user")

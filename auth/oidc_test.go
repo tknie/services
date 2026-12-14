@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/tknie/log"
 	"golang.org/x/oauth2"
 )
 
@@ -29,6 +30,11 @@ func init() {
 		ClientSecret: os.Getenv("SERVICE_OIDC_SECRET"),
 		URL:          os.Getenv("SERVICE_OIDC_URL"),
 		RedirectURL:  os.Getenv("SERVICE_OIDC_REDIRECTURL"),
+	}
+	if auth.ClientID == "" || auth.ClientSecret == "" || auth.URL == "" || auth.RedirectURL == "" {
+		log.Log.Fatal("No OIDC client config given during init, clientID: %s, clientSecret: %s, URL: %s, redirectURL: %s",
+			auth.ClientID, auth.ClientSecret, auth.URL, auth.RedirectURL)
+		return
 	}
 	err := InitOIDC(auth)
 	if err != nil {
