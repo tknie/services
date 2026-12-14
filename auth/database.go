@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"os"
 
 	"github.com/tknie/flynn"
 	"github.com/tknie/flynn/common"
@@ -21,7 +22,8 @@ var listAuthDatabase = make([]*authDatabase, 0)
 func RegisterTargetForAuth(layer, URL, query string) error {
 	log.Log.Debugf("Register target for auth databases: %s/%s", layer, URL)
 	log.Log.Debugf("Query: %s", query)
-	ref, _, err := common.NewReference(URL)
+	u := os.ExpandEnv(URL)
+	ref, _, err := common.NewReference(u)
 	if err != nil {
 		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
 		return err
@@ -35,7 +37,8 @@ func RegisterTargetForAuth(layer, URL, query string) error {
 func RegisterDatabaseForAuth(layer, URL, query string) error {
 	log.Log.Debugf("Register database for auth databases: %s/%s", layer, URL)
 	log.Log.Debugf("Query: %s", query)
-	ref, _, err := common.NewReference(URL)
+	u := os.ExpandEnv(URL)
+	ref, _, err := common.NewReference(u)
 	if err != nil {
 		log.Log.Errorf("Error creating reference for %s: %v", layer, err)
 		return err
