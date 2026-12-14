@@ -57,7 +57,7 @@ func callDatabaseAuthenticate(dbName, userName, passwd string) error {
 			log.Log.Errorf("Reference is nil for %s", ad.layer)
 			continue
 		}
-		id, err := flynn.Handle(ad.layer, ref.FormatDSNPwd(passwd))
+		id, err := flynn.Handler(ref, passwd)
 		if id == 0 {
 			log.Log.Errorf("Handle is nil for %s", ad.layer)
 			continue
